@@ -5,7 +5,7 @@ import io
 
 # --- 配置 ---
 # 使用与 app.py 相同的 Token 初始化 Tushare
-TUSHARE_TOKEN = '0156b4c980961ca69927ec69680e10479761e4978d702cab136cb929'
+TUSHARE_TOKEN = ''
 pd.set_option('display.max_rows', None) # 显示所有行
 pd.set_option('display.width', 120) # 设置显示宽度，以更好地展示表格
 pd.set_option('display.max_columns', None) # 显示所有列
