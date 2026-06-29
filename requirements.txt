@@ -1,0 +1,6 @@
+Flask==2.2.2
+Flask-Cors==3.0.10
+tushare==1.2.89
+pandas==1.5.3
+numpy==1.24.2
+apscheduler==3.10.1 

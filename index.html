@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>终极打板策略 V9.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Source+Code+Pro:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="main-header">
+            <h1>终极打板策略决策系统</h1>
+            <p>面向 A 股打板策略的全流程决策系统：实时候选池 · 游资席位追踪 · S 级操盘预案 · 深度回测 · PDF 研报一体化输出</p>
+            <p class="data-update-note">提示：每日18:00后可更新数据，查看当日最新打板个股与分析报告。</p>
+        </header>
+
+        <main>
+            <section class="module-section">
+                <div class="pool-header">
+                    <h2>今日候选池</h2>
+                    <div class="controls-container">
+                        <div class="search-container">
+                            <input type="text" id="stock-search-input" placeholder="输入代码进行诊断...">
+                            <button id="stock-search-button" class="btn">分析</button>
+                        </div>
+                        <div class="add-stock-container">
+                            <div class="autocomplete-container">
+                                <input type="text" id="add-stock-input" placeholder="代码/拼音添加个股...">
+                                <div id="autocomplete-results" class="autocomplete-results"></div>
+                            </div>
+                            <button id="add-stock-button" class="btn">添加</button>
+                        </div>
+                        <div id="job-control">
+                            <p id="update-time" class="update-time-text">数据更新于: --</p>
+                            <button id="start-job-btn" class="btn">
+                                <svg class="icon-update" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+                                    <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
+                                </svg>
+                                <span class="btn-text">更新数据</span>
+                                <div class="spinner"></div>
+                            </button>
+                            <p id="job-status-message">未更新</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="progress-bar" style="margin-top: 1rem;"><div id="progress-bar-inner"></div></div>
+                <p id="update-time-text-old" class="update-time-text" style="display: none;"></p> <!-- Keep for now -->
+                
+                <div id="stock-pool-container" class="stock-grid">
+                    <!-- 股票列表将由JS动态填充 -->
+                </div>
+            </section>
+
+            <section id="analysis-section" class="module-section" style="display: none;">
+                <!-- 分析报告将在这里显示 -->
+            </section>
+        </main>
+    </div>
+
+    <!-- 弹窗结构 -->
+    <div id="stock-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <div id="modal-header">
+                <!-- 弹窗头部 -->
+            </div>
+            
+            <div class="tab-container">
+                <button class="tab-link active" onclick="openTab(event, 'tab-op-plan')">S级操盘决策</button>
+                <button class="tab-link" onclick="openTab(event, 'tab-backtest')">深度回测与曲线</button>
+                <a id="pdf-download-btn" class="download-btn" href="#" style="display: none;" target="_blank">下载PDF报告</a>
+            </div>
+
+            <div id="tab-op-plan" class="tab-content" style="display: block;">
+                <!-- 终极操盘预案将由JS填充 -->
+            </div>
+            <div id="tab-backtest" class="tab-content">
+                <div id="backtest-summary"></div>
+                <div id="backtest-chart-container" class="chart-container">
+                    <canvas id="backtest-chart"></canvas>
+                </div>
+                <div id="backtest-details"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="static/main.js"></script>
+</body>
+</html>
