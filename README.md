@@ -14,7 +14,7 @@
 |------|--------|
 | 前端 | 原生 HTML / CSS / JavaScript，引入 Chart.js 图表、marked.js Markdown 渲染 |
 | 后端 | Python 3 + Flask（单文件 `backend/app.py`，1826 行），Flask-CORS 跨域 |
-| 数据源 | Tushare Pro API（stock_basic / daily / daily_basic / limit_list_d / top_list / moneyflow / limit_cpt_list / hm_list / trade_cal） |
+| 数据源 | **可切换**：Tushare Pro（默认）或 AKShare（免费，无需 token）。统一经 `backend/datasource.py` 适配层，列名/单位对齐，业务层无感知。接口：stock_basic / daily / daily_basic / limit_list_d / top_list / moneyflow / limit_cpt_list / hm_list / trade_cal |
 | 计算 | Pandas / NumPy，六维加权评分 + Sigmoid 概率映射 |
 | 调度 | APScheduler（BackgroundScheduler，守护进程模式） + ThreadPoolExecutor |
 | 报告 | ReportLab 生成 PDF，注册宋体（simsun.ttf）保障中文显示 |
@@ -125,22 +125,47 @@
 
 ## 八、本地运行
 
-```bash
-# 1. 安装依赖
-pip install flask flask-cors tushare pandas numpy apscheduler reportlab
+### 数据源可切换：Tushare ↔ AKShare
 
-# 2. 在 backend/app.py 中填入你的 Tushare Token
-TUSHARE_TOKEN = 'YOUR_TUSHARE_TOKEN'
+后端通过环境变量 `DATA_SOURCE` 选择数据后端，**无需改代码、不必把 token 写进源码**：
+
+| `DATA_SOURCE` | 说明 | Token | 门槛 |
+|---------------|------|-------|------|
+| `tushare`（默认） | Tushare Pro | 需要 `TUSHARE_TOKEN` | 核心接口需账号 **≥5000 积分** |
+| `akshare` | AKShare（数据来自东方财富/新浪） | **不需要** | **免费、开箱即用** |
+
+```bash
+# 1. 安装依赖（已兼容 Python 3.12/3.13/3.14）
+pip install -r requirements.txt
+
+# 2a. 免费模式（推荐快速体验，无需任何 token）
+cd backend
+DATA_SOURCE=akshare python app.py            # 监听 0.0.0.0:8008
+DATA_SOURCE=akshare python app.py test       # 当前数据源接口连通性自检
+
+# 2b. Tushare 模式（功能最完整，需 token + 5000 积分）
+cd backend
+DATA_SOURCE=tushare TUSHARE_TOKEN=你的token python app.py
 
 # 3. （可选）放入宋体字体到 fonts/simsun.ttf，确保 PDF 中文不乱码
-
-# 4. 启动服务
-cd backend
-python app.py            # 默认启动：监听 0.0.0.0:8008
-python app.py test       # 接口连通性自检
 ```
 
+> Windows PowerShell 设置环境变量：`$env:DATA_SOURCE="akshare"; python app.py`
+
 浏览器访问 `http://localhost:8008`，先点击「更新数据」按钮触发首日全量拉取。
+
+#### AKShare 模式保真度说明
+
+AKShare 为免费公开数据，部分 Tushare 专属维度做了**等价映射或优雅降级**（不影响核心打板诊断）：
+
+| 维度 | AKShare 实现 | 保真度 |
+|------|--------------|--------|
+| 涨停池 / 日线 / 资金流 / 龙虎榜席位 | 东财对应接口直接映射 | ✅ 高 |
+| 最强板块（`limit_cpt_list`） | 由当日涨停池**按所属行业聚合**估算热度 | ⚠️ 近似 |
+| 游资名录（`hm_list`） | 由**近月活跃营业部**构建席位库（无权威「游资昵称/风格」标签） | ⚠️ 近似 |
+| 全市场行业映射 | 默认惰性关闭；设 `AKSHARE_LOAD_INDUSTRY=1` 可启用（启动较慢） | ⚙️ 可选 |
+
+> 任一接口取数失败都会**降级为空数据**而非崩溃，对应评分维度回退到中性默认值。
 
 ---
 

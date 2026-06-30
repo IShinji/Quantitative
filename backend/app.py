@@ -2,7 +2,6 @@ import os
 import json
 from flask import Flask, jsonify, request, render_template, send_file
 from flask_cors import CORS
-import tushare as ts
 import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
@@ -21,9 +20,16 @@ from reportlab.lib import colors
 # --- 初始化与配置 ---
 app = Flask(__name__, template_folder='../', static_folder='../static')
 CORS(app)
-TUSHARE_TOKEN = '自己的token'
-ts.set_token(TUSHARE_TOKEN)
-pro = ts.pro_api()
+
+# --- 数据源选择（可切换 Tushare / AKShare）---
+# DATA_SOURCE=tushare（默认，需 token + ≥5000 积分） 或 akshare（免费，无需 token）。
+# 通过环境变量配置，避免把 token 写进代码：
+#   DATA_SOURCE=akshare python app.py
+#   DATA_SOURCE=tushare TUSHARE_TOKEN=xxxx python app.py
+from datasource import make_datasource
+DATA_SOURCE = os.getenv('DATA_SOURCE', 'tushare')
+TUSHARE_TOKEN = os.getenv('TUSHARE_TOKEN', '自己的token')
+pro = make_datasource(DATA_SOURCE, TUSHARE_TOKEN)
 CACHE_FILE = 'cache.json'
 CACHE_DIR = 'backend/daily_cache'
 FONTS_DIR = 'fonts'
@@ -1626,17 +1632,17 @@ def get_backtest_data_v3(daily_df):
         return [], stats, str(e)
 
 def test_api_endpoints():
-    """独立的Tushare接口测试函数，用于在终端直接调试API数据获取情况"""
-    print("--- [开始] Tushare接口连通性测试 ---")
-    
-    # 1. 检查 Tushare 初始化
+    """独立的接口测试函数，用于在终端直接调试当前数据源的数据获取情况"""
+    print(f"--- [开始] 数据源[{DATA_SOURCE}]接口连通性测试 ---")
+
+    # 1. 检查数据源初始化
     # pro 对象在全局范围内初始化，这里直接使用
-    print("\n[步骤1/4] 检查Tushare Pro API初始化...")
+    print("\n[步骤1/4] 检查数据源初始化...")
     if pro is None:
-        print("!!! 失败: 全局Tushare Pro API对象 'pro' 未能初始化。")
+        print("!!! 失败: 全局数据源对象 'pro' 未能初始化。")
         return
     else:
-        print(">>> 成功: Tushare Pro API 已初始化。")
+        print(f">>> 成功: 数据源 '{DATA_SOURCE}' 已初始化。")
 
     # 2. 测试 get_latest_trade_date()
     print("\n[步骤2/4] 测试交易日期计算...")

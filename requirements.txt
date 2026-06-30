@@ -1,6 +1,11 @@
-Flask==2.2.2
-Flask-Cors==3.0.10
-tushare==1.2.89
-pandas==1.5.3
-numpy==1.24.2
-apscheduler==3.10.1 
+# 核心依赖（去掉精确版本钉死，兼容 Python 3.12 / 3.13 / 3.14）
+Flask
+Flask-Cors
+pandas
+numpy
+apscheduler
+reportlab
+
+# 数据源（二选一即可运行；默认 Tushare）
+tushare        # DATA_SOURCE=tushare（需 token，核心接口需 ≥5000 积分）
+akshare        # DATA_SOURCE=akshare（免费，无需 token，数据来自东方财富/新浪）
